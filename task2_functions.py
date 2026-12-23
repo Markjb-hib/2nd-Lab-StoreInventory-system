@@ -23,23 +23,44 @@
 #      That is: first 3 letters of the category in capitals, a dash, the first letter of every word of
 #      the name in capitals, a dash, and the number padded with zeros to 3 digits.
 #      The inputs can have extra spaces: "  usb c  cable " has three words.
-
+import math
 
 def format_price(amount):
-    # TODO
-    pass
+    return f"P{amount:,.2f}"
 
 
 def unit_price(base, qty, member=False):
-    # TODO
-    pass
+    if qty >= 50:
+        discount = 0.20
+    elif qty >= 10:
+        discount = 0.10
+    else:
+        discount = 0.0
+
+    price = base * (1 - discount)
+    if member:
+        price *=0.95
+    return round(price, 2)
 
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
-    pass
+    extra_kg = max(0,math.ceil(weight_kg - 1))
+    fee = 80 + extra_kg * 25
+    fee = min(fee, 300)
+    if express:
+        fee *= 2
+    return fee
 
 
 def make_sku(name, category, number):
-    # TODO
-    pass
+    cat_prefix = category.strip()[:3].upper()
+    initials = "".join(word[0].upper() for word in name.strip().split())
+    return f"{cat_prefix}-{initials}-{number:03d}"
+
+if __name__ == "__main__":
+    assert format_price(1250.5) == "P1,250.50"
+    assert unit_price(100, 10, member=True) == 85.5
+    assert shipping_fee(1.2) == 105
+    assert shipping_fee(50, express=True) == 600
+    assert make_sku("wireless mouse", "Computer Accessories", 7) == "COM-WM-007"
+    assert make_sku("  usb c  cable ", "Electronics", 42) == "ELE-UCC-042"
