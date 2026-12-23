@@ -27,4 +27,93 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+
+def unit_price(base, qty, member=False):
+    if qty >= 50:
+        discount = 0.20
+    elif qty >= 10:
+        discount = 0.10
+    else:
+        discount = 0.0
+
+    price = base * (1 - discount)
+    if member:
+        price *= 0.95
+    return round(price, 2)
+
+
+def _next_non_empty_line():
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            return None
+        stripped = line.strip()
+        if stripped:
+            return stripped
+
+
+def main():
+    k_line = _next_non_empty_line()
+    if k_line is None:
+        return
+    k = int(k_line)
+
+    stock = {}
+    for _ in range(k):
+        sku_raw, name, qty_raw, price_raw = input().strip().split(",")
+        sku = sku_raw.strip().upper()
+        stock[sku] = {
+            "name": name.strip(),
+            "qty": int(qty_raw.strip()),
+            "price": float(price_raw.strip()),
+        }
+
+    m_line = _next_non_empty_line()
+    if m_line is None:
+        return
+    m = int(m_line)
+
+    accepted = 0
+    rejected = 0
+    revenue = 0.0
+    order_lines = []
+
+    for _ in range(m):
+        sku_raw, qty_raw = input().strip().split(",")
+        sku = sku_raw.strip().upper()
+        qty = int(qty_raw.strip())
+
+        if sku not in stock:
+            rejected += 1
+            order_lines.append(f"REJECTED {sku}: unknown SKU")
+            continue
+
+        item = stock[sku]
+        if qty > item["qty"]:
+            rejected += 1
+            order_lines.append(f"REJECTED {sku}: only {item['qty']} left")
+            continue
+
+        item["qty"] -= qty
+        line_total = round(unit_price(item["price"], qty) * qty, 2)
+        revenue = round(revenue + line_total, 2)
+        accepted += 1
+        order_lines.append(f"OK {sku} {item['name']} x{qty} = {format_price(line_total)}")
+
+    for line in order_lines:
+        print(line)
+    print("---")
+    print(f"Accepted: {accepted} Rejected: {rejected}")
+    print(f"Revenue: {format_price(revenue)}")
+    print("Remaining stock:")
+    for sku in sorted(stock):
+        item = stock[sku]
+        print(f"{sku} {item['name']}: {item['qty']}")
+
+
+if __name__ == "__main__":
+    main()
